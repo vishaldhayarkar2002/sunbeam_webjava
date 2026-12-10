@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+<h2>Good Morning</h2>
+<hr/>
+	<div>
+		<a href = "first">GET-Request First-Servlet</a>
+	</div>
+<br/>
+	<div>
+		<form method = "post" action = "first">
+			<input type = "submit" value = "POST-Request First-Servlet"/>
+		</form>
+	</div>
+<hr/>
+	<div>
+		<a href = "second">GET-Request Second-Servlet</a>
+	</div>
+	<br/>
+	<div>
+		<form method = "post" action = "second">
+		   <input type = "submit" value = "POST-Request Second-Servlet"/>
+		</form>
+	</div>
+<hr/>
+    <div>
+    	<form method = "get" action = "third">
+    	Fruit : <input type = "text" name = "fruit"/><br/><br/>
+    	<input type = "submit" value = "GET-Request Third-Servlet"/>
+    	</form>
+    </div>
+    <br/>
+    <div>
+    	<form method = "post" action = "third">
+    	Fruit : <input type = "text" name = "fruit"/><br/><br/> 	
+    	<input type = "submit" value = "POST-Request Third-Servlet"/>
+    	</form>
+    </div>
+<hr/>
+   <div>
+   	   <form method = "post" action = "fruitdb">
+   	   	Fruit : <input type = "text" name = "fruit"/><br/><br/> 
+   	   	<input type = "submit" value = "Submit to FruitDb"/>
+   	   </form>	
+   </div>
+<hr/>
+	<div>
+		<form method = "post" action = "fruitdbxml">
+		Fruit : <input type = "text" name = "fruit"/><br/><br/> 
+		<input type = "submit" value = "Submit to FruitDbXml"/>
+		</form>
+	</div>
+	<br/>
+	<hr/>
+	<div>
+		<form method = "post" action = "fruitdbStart">
+		  Fruit : <input type = "text" name = "fruit"/><br/><br/>
+		  <input type = "submit" value = "Submit to FruitDbStart"/>	
+		</form>
+	</div>
+	<div>
+		<a href = "goodbye">SignOut</a>
+	</div>
+</body>
+</html>
