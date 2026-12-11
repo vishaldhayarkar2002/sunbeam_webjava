@@ -1,0 +1,145 @@
+# HttpSession and JSESSIONID - Step by Step
+
+## Step 1: User sends the first request
+
+The browser sends a request to the Login Servlet.
+
+```java
+HttpSession session = req.getSession();
+```
+
+Since no session exists for this user, Tomcat creates a new session on the server.
+
+Example:
+
+```text
+Session ID (sid) = 11
+```
+
+---
+
+## Step 2: Store data in the session
+
+After successful login:
+
+```java
+session.setAttribute("user", dbUser);
+```
+
+Tomcat stores the logged-in user in the session.
+
+```text
+Session (sid=11)
+
+key      value
+-------------------
+user     dbUser
+```
+
+The session data is stored on the SERVER.
+
+---
+
+## Step 3: Tomcat sends JSESSIONID cookie
+
+Tomcat sends a cookie to the browser:
+
+```text
+JSESSIONID=11
+```
+
+The browser stores this cookie.
+
+```text
+Browser
+
+JSESSIONID=11
+```
+
+The browser stores only the Session ID, not the actual user data.
+
+---
+
+## Step 4: User sends the second request
+
+Suppose the user clicks another page.
+
+The browser automatically sends:
+
+```text
+Cookie: JSESSIONID=11
+```
+
+along with the request.
+
+---
+
+## Step 5: Tomcat identifies the session
+
+Tomcat receives:
+
+```text
+JSESSIONID=11
+```
+
+Tomcat maintains an internal mapping:
+
+```text
+11 --> Session1
+22 --> Session2
+33 --> Session3
+```
+
+Tomcat finds:
+
+```text
+11 --> Session1
+```
+
+and retrieves the correct session.
+
+---
+
+## Step 6: Servlet gets the same session
+
+When the servlet executes:
+
+```java
+HttpSession session = req.getSession();
+```
+
+Tomcat does not create a new session.
+
+Instead, it returns the existing session whose id is 11.
+
+---
+
+## Step 7: Retrieve the logged-in user
+
+```java
+User user = (User)session.getAttribute("user");
+```
+
+Tomcat returns the user object that was stored during login.
+
+```text
+user --> dbUser
+```
+
+Now the servlet knows which user is logged in.
+
+---
+
+## Important Points
+
+1. HttpSession data is stored on the SERVER.
+2. JSESSIONID cookie is stored in the BROWSER.
+3. Browser sends JSESSIONID with every request.
+4. Tomcat uses JSESSIONID to find the correct HttpSession.
+5. The session contains user data, cart data, and other information.
+
+---
+
+## One-Line Summary
+
+Browser stores the Session ID (JSESSIONID), while the Server stores the actual session data (HttpSession).

@@ -1,0 +1,208 @@
+# URL Rewriting - Step by Step
+
+## Why URL Rewriting?
+
+Normally, Tomcat tracks sessions using a cookie:
+
+```text
+JSESSIONID=11
+```
+
+But what if cookies are disabled in the browser?
+
+Tomcat cannot identify the user's session using cookies.
+
+In that case, URL Rewriting is used.
+
+---
+
+## Step 1: User logs in
+
+User sends request:
+
+```text
+Browser ---> LoginServlet
+```
+
+Servlet executes:
+
+```java
+HttpSession session = req.getSession();
+```
+
+Tomcat creates a session:
+
+```text
+sid = 11
+```
+
+and stores:
+
+```text
+Session1
+
+key      value
+------------------
+user     dbUser
+```
+
+---
+
+## Step 2: Session ID must reach the browser
+
+Since cookies are disabled, Tomcat cannot send:
+
+```text
+JSESSIONID=11
+```
+
+as a cookie.
+
+So Tomcat places the session id inside the URL.
+
+---
+
+## Step 3: Original URL is rewritten
+
+Original URL:
+
+```text
+http://localhost:8080/myapp/vote
+```
+
+Rewritten URL:
+
+```text
+http://localhost:8080/myapp/vote;jsessionid=11
+```
+
+Notice that the session id is now part of the URL.
+
+---
+
+## Step 4: Use encodeURL()
+
+Programmer should write:
+
+```java
+String url = resp.encodeURL("vote");
+```
+
+Tomcat automatically converts it to:
+
+```text
+vote;jsessionid=11
+```
+
+when URL tracking is required.
+
+---
+
+## Step 5: Browser clicks the rewritten URL
+
+Browser sends:
+
+```text
+http://localhost:8080/myapp/vote;jsessionid=11
+```
+
+to the server.
+
+---
+
+## Step 6: Tomcat reads the session id
+
+Tomcat extracts:
+
+```text
+sid = 11
+```
+
+from the URL.
+
+It then looks in its internal map:
+
+```text
+11 --> Session1
+22 --> Session2
+33 --> Session3
+```
+
+Tomcat finds:
+
+```text
+11 --> Session1
+```
+
+---
+
+## Step 7: Tomcat returns the correct session
+
+Servlet executes:
+
+```java
+HttpSession session = req.getSession();
+```
+
+Tomcat returns Session1.
+
+The session already contains:
+
+```text
+user --> dbUser
+```
+
+---
+
+## Step 8: Retrieve the user
+
+```java
+User user =
+(User)session.getAttribute("user");
+```
+
+Result:
+
+```text
+user = dbUser
+```
+
+The user remains logged in.
+
+---
+
+## Using sendRedirect()
+
+Before redirecting:
+
+```java
+String url =
+resp.encodeRedirectURL("result");
+
+resp.sendRedirect(url);
+```
+
+Tomcat may generate:
+
+```text
+result;jsessionid=11
+```
+
+so the session id is not lost.
+
+---
+
+## Important Points
+
+1. URL Rewriting is an alternative to cookies.
+2. Session ID is stored in the URL.
+3. Browser sends the session id through the URL.
+4. Tomcat reads the session id from the URL.
+5. Tomcat finds the correct HttpSession.
+6. The actual session data remains on the server.
+
+---
+
+## One-Line Summary
+
+In URL Rewriting, the browser does not send JSESSIONID as a cookie. Instead, the session id is appended to the URL, allowing Tomcat to locate the correct HttpSession.

@@ -1,0 +1,9 @@
+| Feature        | Cookie                                                   | Session                                               |
+| -------------- | -------------------------------------------------------- | ----------------------------------------------------- |
+| Stored where?  | In the **client's browser**                              | On the **server**                                     |
+| Contains data? | Yes, data is stored in the cookie itself                 | Data is stored on the server                          |
+| Security       | Less secure (user can view/modify it)                    | More secure (user cannot directly access server data) |
+| Size           | Small (about 4 KB)                                       | Much larger (depends on server memory)                |
+| Lifetime       | Can persist even after browser closes (if expiry is set) | Usually ends when browser closes or session times out |
+| Speed          | Faster to access (already in browser)                    | Requires server lookup                                |
+| Example        | Remember username, language preference                   | Logged-in user details, shopping cart, voting status  |
