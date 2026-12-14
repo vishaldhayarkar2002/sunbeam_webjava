@@ -1,0 +1,17 @@
+# macOS system files
+.DS_Store
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Eclipse / STS
+.settings/
+.project
+.classpath
+
+# Maven build outputs
+target/
+
+# Apache Tomcat
+apache-tomcat-*/
