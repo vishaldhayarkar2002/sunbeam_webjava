@@ -3,10 +3,10 @@
 	xsi:schemaLocation="https://apache.org https://apache.org">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>com.cdac</groupId>
-	<artifactId>hibernate-template</artifactId>
+	<artifactId>day7.1</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>hibernate-template</name>
-	<description>Hibernate Template Project</description>
+	<name>day7.1</name>
+	<description>Basic Hibernate Project for CRUD and JPQL</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
