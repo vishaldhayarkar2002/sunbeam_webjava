@@ -1,0 +1,276 @@
+6. Maven lifecycle and commands
+Maven has different build phases.
+
+Phase	    Purpose
+compile	    Compiles Java code
+deploy	    Uploads package to remote repository
+install	    Stores package in local repository
+package	    Creates JAR/WAR
+test	    Executes test cases
+validate	Validates project
+
+mvn install - installs the packaged artifact into the local repository.
+
+What does mvn clean compile do?
+1. clean deletes old build output.
+2. compile compiles the Java source code again.
+
+Hibernate is an ORM (Object Relational Mapping) framework.
+ORM means mapping Java objects to relational database tables.
+
+Remember the architecture
+Component	        Main responsibility
+Configuration	    Reads configuration
+SessionFactory	    Creates sessions
+Session	Performs    CRUD
+Transaction	        Manages atomic operations
+Query	            Executes queries
+
+Important property: hbm2ddl.auto
+This property controls automatic database schema generation.
+Value	    Meaning
+create	    Creates schema, dropping existing tables first
+create-drop	Creates schema and drops it when SessionFactory closes
+update	    Updates schema without intentionally dropping existing data
+validate	Checks whether schema matches entity mappings
+none	    Does not perform automatic schema generation
+
+
+Feature	        openSession()	getCurrentSession()
+Session	        Always new	    Context-bound
+Closing	        Manual	        Automatic at transaction boundary
+Management	    Developer	    Hibernate context
+Thread safety	Not thread-safe	Not thread-safe
+
+For your practicals, your mam is using getCurrentSession().
+
+When an entity is loaded, Hibernate keeps track of its persistent state.
+When you modify that object, Hibernate detects the difference between its original and current state.
+During flush, Hibernate generates the required UPDATE SQL.
+
+-------------------------------------------------------------------------------------------------------
+Two important methods
+A. evict()
+session.evict(user);
+Removes one entity from the first-level cache.
+After eviction, Hibernate no longer manages that particular object.
+
+B. clear()
+session.clear();
+Removes all entities from the first-level cache.
+It does not close the Session.
+-------------------------------------------------------------------------------------------------------
+
+User user = new User();        // Transient
+session.persist(user);         // Persistent
+session.evict(user);           // Detached
+If you close the Session, managed objects become detached.
+
+This is particularly important for understanding Hibernate's dirty checking.
+
+Understand each state
+State	    Meaning
+Transient	Object exists only in Java
+Persistent	Object is managed by Hibernate Session
+Detached	Object exists but is no longer managed
+Removed	    Object is scheduled for deletion
+-------------------------------------------------------------------------------------------------------
+JPQL is standardized by JPA. HQL is Hibernate's query language and includes additional Hibernate-specific capabilities.
+
+Method	Returns
+getResultList()	List of results
+getSingleResult()	Exactly one result
+uniqueResult()	One result or null
+getResultStream()	Java Stream
+-------------------------------------------------------------------------------------------------------
+
+String jpql =
+    "select u from User u " +
+    "where u.role = :rl and u.dob > :dt";
+
+List<User> users =
+    session.createQuery(jpql, User.class)
+        .setParameter("rl", Role.CUSTOMER)
+        .setParameter("dt", dob)
+        .getResultList();
+    
+-------------------------------------------------------------------------------------------------------
+@Entity
+@NamedQuery(
+    name = "User.findAll",
+    query = "select u from User u"
+)
+public class User {
+
+    @Id
+    private Long userId;
+}
+-------------------------------------------------------------------------------------------------------
+
+What is DTO?
+DTO stands for Data Transfer Object.
+
+It is a simple Java class used to transfer selected data.
+
+Hibernate automatically creates UserDTO objects using the constructor.
+
+Remember: The DTO must have a matching constructor, and the fully qualified class name must be used in the JPQL constructor expression.
+
+package com.app.dtos;
+
+public class UserDTO {
+
+    private String firstName;
+    private String lastName;
+
+    public UserDTO(String firstName, String lastName) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+    }
+
+    @Override
+    public String toString() {
+        return firstName + " " + lastName;
+    }
+}
+
+------------
+String jpql =
+    "select new com.app.dtos.UserDTO(" +
+    "u.firstName, u.lastName) " +
+    "from User u";
+
+List<UserDTO> result =
+    session.createQuery(jpql, UserDTO.class)
+           .getResultList();
+
+-------------------------------------------------------------------------------------------------------
+BULK update 
+String jpql =
+    "update User u " +
+    "set u.regAmount = u.regAmount - :disc " +
+    "where u.role = :rl";
+
+int updatedRows =
+    session.createMutationQuery(jpql)
+        .setParameter("disc", 500.0)
+        .setParameter("rl", Role.CUSTOMER)
+        .executeUpdate();
+
+# Important: Bulk operations bypass L1 Cache
+# This is a very important concept from your notes.
+
+# Bulk JPQL UPDATE and DELETE operations directly modify database records.
+
+-------------------------------------------------------------------------------------------------------
+
+Important: Lombok annotations
+Your mam has also introduced Lombok.
+@NoArgsConstructor
+@RequiredArgsConstructor
+@Getter
+@Setter
+@ToString(exclude = "password")
+
+
+Annotation	Function
+@NoArgsConstructor	Generates a default constructor
+@RequiredArgsConstructor	Generates constructor for final and @NonNull fields
+@Getter	Generates getters
+@Setter	Generates setters
+@ToString	Generates toString()
+
+-------------------------------------------------------------------------------------------------------
+
+Why do we need a Session?
+
+A Hibernate Session represents a unit of work and maintains the Persistence Context (first-level cache).
+
+It is responsible for:
+- Managing entities.
+- Tracking modifications.
+- Performing CRUD operations.
+- Executing queries.
+- Synchronizing changes with the database.
+-------------------------------------------------------------------------------------------------------
+
+Important distinction:
+- getCurrentSession() returns a context-bound Session.
+- openSession() creates a new Session.
+
+With the configured thread-bound Session context, committing the transaction ends the current Session lifecycle.
+The Session closes and its connection is released back to the connection pool.
+-------------------------------------------------------------------------------------------------------
+
+User user = new User();
+Exists in JVM heap, but Hibernate doesn't know about it.
+
+session.persist(user);
+What happens?
+- The object becomes associated with the current Session.
+- Hibernate starts managing it.
+- It enters the Persistence Context.
+- Changes to this object can be automatically tracked
+
+Important : persist() does not necessarily execute INSERT immediately. The SQL may be delayed until flush.
+
+session.evict(user);
+What happens?
+- The entity is removed from the first-level cache.
+- Hibernate stops managing it.
+- The Java object still exists.
+- It is no longer tracked for automatic dirty checking.
+
+This is called the Detached state.
+
+Another way to make entities detached is to close the Session.
+session.close();
+
+session.remove(user);
+What happens?
+- The entity is marked for deletion.
+- It is still associated with the Session.
+- It is scheduled for DELETE SQL.
+- It is removed from the database when the transaction commits successfully.
+
+A detached entity can become persistent again using merge(). A removed entity can be made persistent again by persist() before deletion is flushed, subject to the persistence specification and provider behavior.
+
+merge() returns a managed instance. It does not necessarily make the original detached object managed.
+
+Method	    Effect
+persist()	Transient → Persistent
+evict()	    Persistent → Detached
+clear()	    All managed entities → Detached
+close()	    All managed entities → Detached
+remove()	Persistent → Removed
+merge()	    Copies detached state into a managed entity
+
+Important: If you have unflushed modifications, evicting or clearing can discard those pending changes.
+
+String sql = """
+    SELECT role, COUNT(*)
+    FROM users
+    GROUP BY role
+""";
+
+List<Object[]> stats =
+    session.createNativeQuery(sql, Object[].class)
+           .getResultList();
+-------------------------------------------------------------------------------------------------------
+    
+When to use Native SQL?
+- Complex database-specific queries.
+- Stored procedures.
+- Database-specific functions.
+- Advanced reporting.
+- Queries requiring database-specific optimizations.
+Prefer JPQL for normal entity-based operations.
+-------------------------------------------------------------------------------------------------------
+
+16.1 Important Criteria API components
+Component	Responsibility
+CriteriaBuilder	Builds query expressions
+CriteriaQuery	Represents the query
+Root	Represents the entity being queried
+Predicate	Represents a condition
+Order	Represents sorting
