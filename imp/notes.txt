@@ -274,3 +274,54 @@ CriteriaQuery	Represents the query
 Root	Represents the entity being queried
 Predicate	Represents a condition
 Order	Represents sorting
+
+-------------------------------------------------------------------------------------------------------
+
+Easy way to remember:
+- joinColumns → Current/owning entity's foreign key.
+- inverseJoinColumns → Other entity's foreign key.
+In your project, Project is the owning entity.
+
+In a bidirectional relationship, both entities know about each other, but only one side controls the database relationship.
+Department is the inverse side.
+mappedBy = "department" says:
+
+Look at the department field inside Employee. That field manages this relationship.
+-------------------------------------------------------------------------------------------------------
+
+Remember these rules:
+1. mappedBy is used on the inverse side.
+2. mappedBy references the Java field name on the owning side.
+3. The owning side controls relationship updates in the database.
+4. In bidirectional relationships, maintain both sides in Java to keep the object graph consistent.
+-------------------------------------------------------------------------------------------------------
+Annotation	Meaning
+Annotation                  | Meaning
+----------------------------|--------------------------------------------------------------
+@MappedSuperclass           | Parent fields are inherited as persistent fields by child entities
+@Id                         | Marks primary key
+@GeneratedValue             | Automatically generates primary key
+GenerationType.IDENTITY     | Database generates ID using identity/auto-increment
+@CreationTimestamp          | Hibernate automatically sets creation timestamp
+@UpdateTimestamp            | Hibernate automatically updates modification timestamp
+updatable = false           | Prevents updating this column through generated SQL updates
+
+-------------------------------------------------------------------------------------------------------
+
+@AttributeOverride(
+    name = "id",
+    column = @Column(name = "employee_id")
+)
+-------------------------------------------------------------------------------------------------------
+
+@NonNull	Lombok generates null checks in applicable generated methods/constructors
+-------------------------------------------------------------------------------------------------------
+
+JPA defaults:
+Relationship	Default
+@ManyToOne	EAGER
+@OneToOne	EAGER
+@OneToMany	LAZY
+@ManyToMany	LAZY
+
+-------------------------------------------------------------------------------------------------------
