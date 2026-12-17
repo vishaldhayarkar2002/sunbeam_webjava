@@ -9,6 +9,7 @@
 .settings/
 .project
 .classpath
+.metadata
 
 # Maven build outputs
 target/
@@ -16,3 +17,6 @@ target/
 # Apache Tomcat
 apache-tomcat-*/
 .DS_Store
+
+# Assignments
+/assignments/
