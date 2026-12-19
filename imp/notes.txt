@@ -325,3 +325,5 @@ Relationship	Default
 @ManyToMany	LAZY
 
 -------------------------------------------------------------------------------------------------------
+
+mappedBy is used on the inverse side. @JoinColumn is generally used on the owning side.
