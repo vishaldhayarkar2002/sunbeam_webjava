@@ -327,3 +327,119 @@ Relationship	Default
 -------------------------------------------------------------------------------------------------------
 
 mappedBy is used on the inverse side. @JoinColumn is generally used on the owning side.
+Dependency Injection: Supplying the required objects to a class from outside rather than creating them inside the class.
+IoC (Inversion of Control): Giving Spring control over object creation and dependency management instead of managing it ourselves.
+
+Dependent = class that needs something (PublicSchool)
+Dependency = class that is needed (Teacher, Coach)
+
+| Term | Meaning |
+| --- | --- |
+| IoC | You hand control of object creation to Spring |
+| DI | Spring injects the required objects into your class |
+| Bean | Any object managed by Spring |
+| Spring Container | Creates, wires, manages lifecycle of beans |
+
+Singleton
+- Only one instance per bean definition per Spring container.
+- Default scope.
+- Same object returned whenever requested from that container.
+
+Prototype
+- A new instance is created whenever the bean is requested from the container.
+
+When to use?
+- Singleton: Stateless service classes.
+- Prototype: Objects that maintain independent, changing state.
+
+- Spring manages destruction callbacks for singleton beans.
+- Spring does not manage destruction of prototype beans after handing them to the client.
+Remember: destroy-method runs only for singleton when container close
+
+Understand constructor-arg
+<constructor-arg ref="mathsTeacher"/>
+- constructor-arg means inject through the constructor.
+- ref means inject another Spring bean.
+- mathsTeacher is the bean ID.
+-------------------------------------------------------------------------------------------------------
+A. Constructor-based DI
+Used when a dependency is mandatory.
+
+Suppose School cannot function without a teacher.
+
+B. Setter-based DI
+Used when a dependency is optional or can be configured after object creation.
+
+Important: How does Spring derive the property name?
+This is a common interview and practical question.
+
+Consider:
+public void setTeacher(MathsTeacher teacher) {
+    this.teacher = teacher;
+}
+
+
+Spring derives the property name from the setter:
+1. Remove set → Teacher
+2. Convert the first character to lowercase → teacher
+3. Therefore, property name = teacher.
+Hence:
+<property name="teacher" ref="mathsTeacher"/>
+
+-------------------------------------------------------------------------------------------------------
+
+<property name="studentCount" value="100"/>
+
+Spring internally looks for a setter named:
+setStudentCount(100);
+
+
+How does Spring derive it?
+1. name="studentCount" → Property name.
+2. Spring converts the first letter to uppercase.
+3. Spring searches for setStudentCount().
+4. Spring invokes that setter with value 100.
+-------------------------------------------------------------------------------------------------------
+@Autowired can also be used on:
+1. Fields.
+2. Constructors.
+3. Setter methods.
+4. Other methods.
+
+Think of it this way:
+- @Autowired → Find by type.
+- @Qualifier → Select a particular bean among the type matches.
+
+By default, @Autowired is mandatory.
+
+Spring fails to resolve the dependency.
+
+You can make a field or setter injection optional:
+
+
+7.9 @Resource
+Another way to inject a dependency by name.
+@Resource(name = "mathsTeacher")
+private Teacher teacher;
+
+
+Here:
+- @Resource identifies a named dependency.
+- name specifies the bean ID.
+
+@Autowired	            @Resource
+Spring annotation	Jakarta/Java resource annotation
+Primarily by type	Primarily by name
+Can use @Qualifier	Uses name
+Supports required	Does not have the same required attribute
+
+SpEL stands for Spring Expression Language.
+
+It allows expressions to be evaluated dynamically.
+
+SpEL supports:
+- Arithmetic operations.
+- Accessing properties.
+- Method invocation.
+- Constructor invocation.
+- Static method invocation.
