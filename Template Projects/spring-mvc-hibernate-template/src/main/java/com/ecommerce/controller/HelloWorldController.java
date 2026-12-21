@@ -1,6 +1,7 @@
 package com.ecommerce.controller;
 
 import java.time.LocalDateTime;
+import java.util.logging.Handler;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,4 +28,8 @@ public class HelloWorldController {
 		modelMap.addAttribute("timestamp", LocalDateTime.now());
 		return "home";
 	}
+	
+//	Handler returns explclity 
+//	forwards(RequestDispatcher rd = request.getRequestdispatcher(AVN); rd.forward(reques, resp);
+//	JSP : EL $ {...} render
 }

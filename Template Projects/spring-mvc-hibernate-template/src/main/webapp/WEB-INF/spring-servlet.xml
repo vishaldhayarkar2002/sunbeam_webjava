@@ -17,6 +17,6 @@
 		class="org.springframework.web.servlet.view.InternalResourceViewResolver"
 		p:prefix="/WEB-INF/views/" p:suffix=".jsp" />
 	<!--Later import hibernate config xml file for integration -->
-	<!-- <import resource="classpath:/hibernate-persistence.xml" /> -->
+	 <import resource="classpath:/hibernate-persistence.xml" /> 
 
 </beans>
