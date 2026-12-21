@@ -1,0 +1,61 @@
+Request Resp flow
+1. Request
+http://host:port/ctx/
+Resp - index.jsp 
+
+2. http://host:port/ctx/departments/list
+Resp - dept/list.jsp
+(form)
+
+3. After form submission
+http://host:port/ctx/employees/list
+payload - deptId=4
+Resp - emps/list.jsp (list of existing emps from specific dept)
+
+4. After clicking on Delete link
+http://host:port/ctx/employees/delete?empId=5
+After soft delete 
+Resp -> redirect response sent to web client
+(SC 302 , Header - Location : /employees/list?deptId=4
+ Body - empty)
+
+5. Web browser sends redirect request
+- http://host:port/ctx/employees/list?deptId=4
+Method - GET
+-> renders refreshed emp list
+
+
+6. After client clicks on the link
+URL - http://host:port/ctx/employees/add
+Method - GET
+Resp - emp reg form (model attribute - emp)
+
+7. After submitting emp registration form
+URL - http://host:port/ctx/employees/process_reg
+Method - POST
+Since we are using spring form tag library 
+- SC creates Employee object & sets request data into it (setters)
+@ModelAttribute - binds Emp object to method argument
+DB Action - insert emp rec with dept id set as FK
+Redirect client to emp list in the next request with refreshed view.
+
+Lab Work (OPtional)
+
+
+8. After clicking on Update link (in emp list JSP)
+Req - http://host:port/ctx/employees/update?empId=10
+Method = GET
+Resp - update form pre populated(loaded from DB)  with existing values
+
+9. After submitting the update form 
+Req - http://host:port/ctx/employees/process_update
+Method=POST
+Update the values in DB & redirect the client to emp list (with the refreshed view)
+
+
+
+
+
+
+
+

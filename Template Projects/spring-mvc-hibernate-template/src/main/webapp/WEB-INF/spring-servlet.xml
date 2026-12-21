@@ -9,7 +9,7 @@
 		http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc.xsd">
 	<!-- enable class internal annotations -->
 	<context:annotation-config />
-	<context:component-scan base-package="com.cdac" />
+	<context:component-scan base-package="com.ecommerce" />
 	<!-- to enable annotation based MVC support , creates HandlerMapping -->
 	<mvc:annotation-driven />
 	<!-- configure view resolver bean for auto translation -->
