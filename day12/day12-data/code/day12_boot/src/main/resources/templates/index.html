@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Home Page</title>
+</head>
+<body>
+	<h5 th:text="|Welcome 2 Spring Boot with Thymeleaf - ${server_time}|"></h5>
+	<!-- add a link to render user list -->
+	<h5>
+		<a th:href="@{/users/list}">User List</a>
+	</h5>
+</body>
+</html>
