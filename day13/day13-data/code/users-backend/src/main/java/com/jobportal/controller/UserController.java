@@ -1,15 +1,25 @@
 package com.jobportal.controller;
 
+import java.lang.reflect.Method;
 import java.util.List;
+import java.util.SequencedCollection;
 
+import org.apache.catalina.User;
+import org.aspectj.lang.reflect.DeclareErrorOrWarning;
+import org.hibernate.boot.models.annotations.spi.AbstractOverrider;
+import org.springframework.boot.autoconfigure.web.ErrorProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.jobportal.custom.exceptions.ResourceNotFoundException;
 import com.jobportal.entities.LoginDetails;
 import com.jobportal.service.UserService;
 
@@ -64,4 +74,37 @@ public class UserController {
 		}
 	}
 
+	//Desc - Get user details by id
+	//	Method - get
+	//	userId - path variable
+//	Successful resp -- SC 200 + LoginDetails (entity)
+	//	Error resp - SC 404 Error msg - User id invalid
+
+	@GetMapping("/{userId}")
+	public ResponseEntity<?> getUserDetailsById(@PathVariable Long userId) {
+		try {
+			return ResponseEntity.ok(userService.getUserDetailsById(userId));
+		} catch (ResourceNotFoundException e) {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+		}
+	}
+
+	@PutMapping("/{userId}")
+	public ResponseEntity<?> updateUserDetails(@PathVariable Long userId,
+			@RequestBody LoginDetails details) {
+		try {
+			return ResponseEntity.ok(userService.updateUserDetails(userId, details));
+		} catch (ResourceNotFoundException e) {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+		}
+	}
+
+	@DeleteMapping("/{userId}")
+	public ResponseEntity<?> hardDeleteUserDetailsById(@PathVariable Long userId) {
+		try {
+			return ResponseEntity.ok(userService.hardDeleteUserDetailsById(userId));
+		} catch (ResourceNotFoundException e) {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+		}
+	}
 }

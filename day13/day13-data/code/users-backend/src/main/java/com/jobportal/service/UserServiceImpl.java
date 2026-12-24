@@ -29,6 +29,21 @@ public class UserServiceImpl implements UserService {
 		return loginDetailsRepository.findByStatusTrue();
 	}
 
+	@Override
+	public LoginDetails getUserDetailsById(Long userId) {
+		return loginDetailsRepository.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User id invalid"));
+	}
+
+	@Override
+	@Transactional
+	public LoginDetails updateUserDetails(Long userId, LoginDetails details) {
+		LoginDetails existingDetails = getUserDetailsById(userId);
+		existingDetails.setFullName(details.getFullName());
+		existingDetails.setEmail(details.getEmail());
+		existingDetails.setPassword(details.getPassword());
+		return existingDetails;
+	}
 
 
 
@@ -42,6 +57,16 @@ public class UserServiceImpl implements UserService {
 		//setter
 		details.setStatus(false);//entity - marked for update
 		return "Soft deleted user details ...";
+	}
+
+	@Override
+	@Transactional
+	public String hardDeleteUserDetailsById(Long userId) {
+		if (!loginDetailsRepository.existsById(userId)) {
+			throw new ResourceNotFoundException("User id invalid");
+		}
+		loginDetailsRepository.deleteById(userId);
+		return "User deleted permanently";
 	}
 
 

@@ -443,3 +443,8 @@ SpEL supports:
 - Method invocation.
 - Constructor invocation.
 - Static method invocation.
+
+Usage	Purpose
+@ModelAttribute on parameter	Binds form data to Java object
+@ModelAttribute on method	Adds data to Model automatically
+@ModelAttribute on method return	Adds returned object to Model
